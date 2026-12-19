@@ -18,6 +18,7 @@ import {
   PlantillaDetalleInput,
   PlantillaAlimentoInput,
 } from '../../../core/models/nutricion.model';
+import { formatFechaCorta, menusSolapados, siguienteFechaInicio, siguienteSemanaNumero, sumarDias } from '../shared/menu-fechas';
 
 interface AssignAlimento {
   alimento_id: number;
@@ -595,9 +596,11 @@ export class MenuBuilderComponent implements OnInit, OnDestroy {
     this.selectedPlantillaId = 0;
     this.assignCells = [];
     this.assignError = '';
+    // Encadena con el plan existente: el nuevo menú empieza donde termina el
+    // último (fecha_fin es exclusiva), así se planifica un mes semana a semana.
     this.assignForm = {
-      semana_numero: (this.menus.length + 1),
-      fecha_inicio: new Date().toISOString().split('T')[0],
+      semana_numero: siguienteSemanaNumero(this.menus),
+      fecha_inicio: siguienteFechaInicio(this.menus),
       nombre: '',
       duracion_semanas: 1,
     };
@@ -675,6 +678,22 @@ export class MenuBuilderComponent implements OnInit, OnDestroy {
     this.asignarStep = 2;
   }
 
+  /** Menús existentes cuyo rango se cruza con el que se va a asignar. */
+  get assignSolapados(): NutricionMenu[] {
+    if (!this.assignForm.fecha_inicio) return [];
+    return menusSolapados(this.menus, this.assignForm.fecha_inicio, Number(this.assignForm.duracion_semanas) || 1);
+  }
+
+  get assignFechaInicioLabel(): string {
+    return this.assignForm.fecha_inicio ? formatFechaCorta(this.assignForm.fecha_inicio) : '';
+  }
+
+  /** Último día (inclusive) del menú que se va a asignar, para mostrarlo. */
+  get assignFechaFinLabel(): string {
+    if (!this.assignForm.fecha_inicio) return '';
+    return formatFechaCorta(sumarDias(this.assignForm.fecha_inicio, (Number(this.assignForm.duracion_semanas) || 1) * 7 - 1), true);
+  }
+
   submitAssign(): void {
     if (!this.assignForm.fecha_inicio) {
       this.assignError = 'La fecha de inicio es requerida.';
@@ -704,7 +723,7 @@ export class MenuBuilderComponent implements OnInit, OnDestroy {
     const body: AssignMenuFromPlantillaRequest = {
       semana_numero: this.assignForm.semana_numero,
       fecha_inicio: this.assignForm.fecha_inicio,
-      duracion_semanas: this.assignForm.duracion_semanas || 1,
+      duracion_semanas: Number(this.assignForm.duracion_semanas) || 1,
       nombre: this.assignForm.nombre || undefined,
       detalles,
     };

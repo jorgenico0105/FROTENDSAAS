@@ -1775,3 +1775,221 @@ html[dir="rtl"] {
         }
     }
 }
+/* ═══════════════════════════════════════════════════════════════════════════
+   Capa de pulido visual (UI)
+   ───────────────────────────────────────────────────────────────────────────
+   Va al final y SIN @layer a propósito: así gana a las utilidades de Tailwind
+   (que viven en @layer utilities) y mejora todas las páginas sin editar cada
+   plantilla. Usa solo var(--color-primary-*) para respetar el color de cada
+   clínica (EstiloClinica). Modo oscuro = html con class="dark".
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+    --ui-radius-card: 16px;
+    --ui-radius-control: 10px;
+    --ui-ease: cubic-bezier(0.2, 0, 0, 1);
+    --ui-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px -4px rgba(16, 24, 40, 0.06);
+    --ui-shadow-card-hover: 0 2px 4px rgba(16, 24, 40, 0.05), 0 12px 28px -8px rgba(16, 24, 40, 0.12);
+    --ui-shadow-pop: 0 24px 48px -12px rgba(16, 24, 40, 0.22);
+    --ui-ring: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 22%, transparent);
+}
+
+/* ── Tipografía ─────────────────────────────────────────────────────────── */
+body {
+    /* Alternativas de Inter: "1" con base, "l" con cola; mejor lectura de cifras. */
+    font-feature-settings: "cv11", "ss01", "ss03";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+.main-content :is(h1, h2, h3) {
+    letter-spacing: -0.02em;
+}
+/* Títulos de página homogéneos (cada página usaba text-xl o text-2xl). */
+.main-content h1.font-bold:not([class*="!text"]) {
+    font-size: 24px;
+    line-height: 1.25;
+}
+@media (max-width: 767px) {
+    .main-content h1.font-bold:not([class*="!text"]) { font-size: 20px; }
+}
+/* Cifras alineadas en tablas, KPIs y badges numéricos. */
+table, .tabular-nums, .trezo-card h3, .trezo-card h5 {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Tarjetas ───────────────────────────────────────────────────────────── */
+.main-content :is(.trezo-card, .bg-white.rounded-xl, .bg-white.rounded-2xl) {
+    border-radius: var(--ui-radius-card);
+    box-shadow: var(--ui-shadow-card);
+}
+.main-content :is(.bg-white.rounded-xl, .bg-white.rounded-2xl).border {
+    border-color: rgba(16, 24, 40, 0.06);
+}
+/* Tarjetas clicables (enlaces/botones o con cursor-pointer): leve elevación. */
+.main-content :is(a, button, .cursor-pointer):is(.bg-white.rounded-xl, .bg-white.rounded-2xl) {
+    transition: box-shadow 180ms var(--ui-ease), transform 180ms var(--ui-ease), border-color 180ms var(--ui-ease);
+}
+.main-content :is(a, button, .cursor-pointer):is(.bg-white.rounded-xl, .bg-white.rounded-2xl):hover {
+    box-shadow: var(--ui-shadow-card-hover);
+    transform: translateY(-2px);
+}
+[class=dark] .main-content :is(.trezo-card, .bg-white.rounded-xl, .bg-white.rounded-2xl) {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Controles de formulario ────────────────────────────────────────────── */
+.main-content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) {
+    transition: border-color 150ms var(--ui-ease), box-shadow 150ms var(--ui-ease), background-color 150ms var(--ui-ease);
+}
+.main-content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea):hover:not(:focus):not(:disabled) {
+    border-color: var(--color-gray-300);
+}
+.main-content :is(input, select, textarea):focus {
+    border-color: var(--color-primary-500);
+    box-shadow: var(--ui-ring);
+}
+.main-content :is(input, select, textarea)::placeholder {
+    color: var(--color-gray-400);
+}
+:is(input[type=checkbox], input[type=radio]) {
+    accent-color: var(--color-primary-500);
+}
+
+/* ── Botones y enlaces ──────────────────────────────────────────────────── */
+:is(button, a, [role=button]):focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+button:not(:disabled):active {
+    transform: scale(0.98);
+}
+button:disabled {
+    cursor: not-allowed;
+}
+/* Botón primario: sombra teñida con el color de la clínica. */
+.main-content button.bg-primary-500:not(:disabled),
+.main-content a.bg-primary-500 {
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-primary-700) 30%, transparent),
+                0 4px 12px -4px color-mix(in srgb, var(--color-primary-500) 55%, transparent);
+    transition: background-color 150ms var(--ui-ease), box-shadow 150ms var(--ui-ease), transform 150ms var(--ui-ease);
+}
+.main-content button.bg-primary-500:not(:disabled):hover,
+.main-content a.bg-primary-500:hover {
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--color-primary-700) 30%, transparent),
+                0 8px 20px -6px color-mix(in srgb, var(--color-primary-500) 65%, transparent);
+}
+
+/* ── Tablas ─────────────────────────────────────────────────────────────── */
+.main-content table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-gray-500);
+    white-space: nowrap;
+}
+.main-content table tbody tr {
+    transition: background-color 120ms var(--ui-ease);
+}
+.main-content table tbody tr:hover > td {
+    background-color: color-mix(in srgb, var(--color-primary-500) 4%, transparent);
+}
+[class=dark] .main-content table thead th { color: var(--color-gray-400); }
+
+/* ── Modales ────────────────────────────────────────────────────────────── */
+/* Fondo con desenfoque en todos los overlays "fixed inset-0". */
+.fixed.inset-0:is([class*="bg-black"], .z-50, .z-40) {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+.fixed.inset-0 > :is(.bg-white, [class*="bg-white"]):is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+    box-shadow: var(--ui-shadow-pop);
+    animation: ui-pop-in 180ms var(--ui-ease);
+}
+@keyframes ui-pop-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Alertas inline (éxito / error / aviso) ─────────────────────────────── */
+.main-content :is(.bg-success-50, .bg-danger-50, .bg-warning-50).rounded-lg {
+    border-radius: 12px;
+    animation: ui-fade-in 200ms var(--ui-ease);
+}
+@keyframes ui-fade-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* Texto amarillo sobre fondo amarillo claro (#ffb300 sobre #fff8e1 ≈ 2:1) era
+   ilegible en avisos y badges: en modo claro se oscurece a ámbar (≈ 6:1). */
+html:not([class=dark]) .bg-warning-50:is(.text-warning-500, .text-warning-600, .text-warning-700),
+html:not([class=dark]) .bg-warning-50 :is(.text-warning-500, .text-warning-600, .text-warning-700) {
+    color: #8a5300;
+}
+
+/* ── Header y sidebar ───────────────────────────────────────────────────── */
+.header-area {
+    border-radius: 0 0 var(--ui-radius-card) var(--ui-radius-card);
+    box-shadow: 0 1px 0 rgba(16, 24, 40, 0.04), 0 8px 24px -16px rgba(16, 24, 40, 0.18);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+}
+.sidebar-area {
+    box-shadow: 1px 0 0 rgba(16, 24, 40, 0.04), 8px 0 24px -20px rgba(16, 24, 40, 0.25);
+}
+/* Ítem activo: fondo con el color de la clínica + barra lateral indicadora. */
+.sidebar-area .accordion .accordion-item a.accordion-button.active,
+.sidebar-area .accordion .accordion-item .accordion-collapse .sidebar-sub-menu .sidemenu-item .sidemenu-link.active {
+    background-color: color-mix(in srgb, var(--color-primary-500) 10%, transparent);
+    color: var(--color-primary-600);
+    font-weight: 600;
+    position: relative;
+}
+.sidebar-area .accordion .accordion-item a.accordion-button.active i {
+    color: var(--color-primary-500) !important;
+}
+.sidebar-area .accordion .accordion-item a.accordion-button.active::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: -20px;
+    top: 8px;
+    bottom: 8px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background-color: var(--color-primary-500);
+}
+.sidebar-area .accordion .accordion-item .accordion-collapse .sidebar-sub-menu .sidemenu-item .sidemenu-link.active::after {
+    background-color: var(--color-primary-500);
+    border-color: var(--color-primary-500) !important;
+}
+[class=dark] .sidebar-area .accordion .accordion-item a.accordion-button.active,
+[class=dark] .sidebar-area .accordion .accordion-item .accordion-collapse .sidebar-sub-menu .sidemenu-item .sidemenu-link.active {
+    color: var(--color-primary-300);
+    background-color: color-mix(in srgb, var(--color-primary-500) 18%, transparent);
+}
+
+/* ── Scrollbars discretos ───────────────────────────────────────────────── */
+.main-content * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-200) transparent;
+}
+[class=dark] .main-content * {
+    scrollbar-color: #253150 transparent;
+}
+
+/* ── Selección de texto ─────────────────────────────────────────────────── */
+::selection {
+    background-color: color-mix(in srgb, var(--color-primary-500) 22%, transparent);
+}
+
+/* ── Accesibilidad: reducir movimiento ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -497,7 +497,17 @@
         }
 
         <!-- Assign form -->
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Duración</label>
+            <select [(ngModel)]="assignForm.duracion_semanas"
+              class="w-full h-10 px-3 rounded-xl border border-gray-200 dark:border-[#172036] bg-white dark:bg-[#0a0e19] text-black dark:text-white text-sm outline-none focus:border-primary-500">
+              <option [ngValue]="1">1 semana</option>
+              <option [ngValue]="2">2 semanas</option>
+              <option [ngValue]="3">3 semanas</option>
+              <option [ngValue]="4">4 semanas</option>
+            </select>
+          </div>
           <div>
             <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wide">
               Fecha inicio <span class="text-danger-500">*</span>
@@ -516,6 +526,26 @@
               class="w-full h-10 px-3 rounded-xl border border-gray-200 dark:border-[#172036] bg-white dark:bg-[#0a0e19] text-black dark:text-white text-sm outline-none focus:border-primary-500">
           </div>
         </div>
+
+        @if (assignRangoLabel) {
+          <p class="text-xs text-gray-500 dark:text-gray-400 -mt-1 flex items-center gap-1.5">
+            <i class="ri-calendar-line"></i>
+            El paciente verá este menú del {{ assignRangoLabel }}
+            @if (assignForm.duracion_semanas > 1) { (se repite {{ assignForm.duracion_semanas }} semanas) }
+          </p>
+        }
+        @if (assignSolapados.length > 0) {
+          <div class="p-3 rounded-lg bg-warning-50 dark:bg-warning-900/20 text-orange-800 dark:text-warning-300 text-xs flex items-start gap-2">
+            <i class="ri-error-warning-line text-base leading-none"></i>
+            <span>
+              Estas fechas se cruzan con:
+              @for (m of assignSolapados; track m.id; let last = $last) {
+                <strong>{{ m.nombre || 'Semana ' + m.semana_numero }}</strong>{{ last ? '' : ', ' }}
+              }.
+              En los días que coincidan, el paciente verá el menú que empiece más tarde.
+            </span>
+          </div>
+        }
 
         <!-- Preview grid (editable in memory) -->
         <div>

@@ -108,7 +108,7 @@
                     @if (userAvatar) {
                         <img [src]="userAvatar" class="w-[35px] h-[35px] md:w-[42px] md:h-[42px] rounded-full ltr:md:mr-[2px] ltr:lg:mr-[8px] rtl:md:ml-[2px] rtl:lg:ml-[8px] border-[2px] border-primary-200 inline-block object-cover" alt="avatar">
                     } @else {
-                        <div class="w-[35px] h-[35px] md:w-[42px] md:h-[42px] rounded-full ltr:md:mr-[2px] ltr:lg:mr-[8px] rtl:md:ml-[2px] rtl:lg:ml-[8px] border-[2px] border-primary-200 inline-flex items-center justify-center text-white font-semibold text-sm flex-shrink-0" style="background: linear-gradient(135deg, #8b0000, #cc0000);">
+                        <div class="w-[35px] h-[35px] md:w-[42px] md:h-[42px] rounded-full ltr:md:mr-[2px] ltr:lg:mr-[8px] rtl:md:ml-[2px] rtl:lg:ml-[8px] border-[2px] border-primary-200 inline-flex items-center justify-center text-white font-semibold text-sm flex-shrink-0" style="background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-400));">
                             {{ userInitial }}
                         </div>
                     }
@@ -122,7 +122,7 @@
                         @if (userAvatar) {
                             <img [src]="userAvatar" class="rounded-full w-[31px] h-[31px] ltr:mr-[9px] rtl:ml-[9px] border-2 border-primary-200 inline-block object-cover flex-shrink-0" alt="avatar">
                         } @else {
-                            <div class="rounded-full w-[31px] h-[31px] ltr:mr-[9px] rtl:ml-[9px] border-2 border-primary-200 inline-flex items-center justify-center text-white font-semibold text-xs flex-shrink-0" style="background: linear-gradient(135deg, #8b0000, #cc0000);">
+                            <div class="rounded-full w-[31px] h-[31px] ltr:mr-[9px] rtl:ml-[9px] border-2 border-primary-200 inline-flex items-center justify-center text-white font-semibold text-xs flex-shrink-0" style="background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-400));">
                                 {{ userInitial }}
                             </div>
                         }

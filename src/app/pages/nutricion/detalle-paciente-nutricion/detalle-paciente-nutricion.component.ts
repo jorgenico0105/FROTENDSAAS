@@ -14,8 +14,10 @@ import {
   AssignMenuFromPlantillaRequest,
   PlantillaDetalleInput,
   PlantillaAlimentoInput,
+  NutricionMenu,
 } from '../../../core/models/nutricion.model';
 import { SkeletonComponent } from '../../../common/skeleton/skeleton.component';
+import { formatFechaCorta, hoyISO, menusSolapados, siguienteFechaInicio, siguienteSemanaNumero, sumarDias } from '../shared/menu-fechas';
 
 interface AssignAlimento {
   alimento_id: number;
@@ -89,7 +91,8 @@ export class DetallePacienteNutricionComponent implements OnInit {
   selectedPlantillaId = 0;
   assignCells: AssignCell[] = [];
   assignTiposComida: { id: number; nombre: string }[] = [];
-  assignForm = { semana_numero: 1, fecha_inicio: new Date().toISOString().split('T')[0], nombre: '' };
+  assignForm = { semana_numero: 1, fecha_inicio: hoyISO(), nombre: '', duracion_semanas: 1 };
+  asignarMenusExistentes: NutricionMenu[] = [];
   isAssigning = false;
 
   constructor(
@@ -220,9 +223,19 @@ export class DetallePacienteNutricionComponent implements OnInit {
     this.assignCells = [];
     this.assignForm = {
       semana_numero: 1,
-      fecha_inicio: new Date().toISOString().split('T')[0],
+      fecha_inicio: hoyISO(),
       nombre: '',
+      duracion_semanas: 1,
     };
+    // Encadena con los menús que ya tiene la dieta (planificación de varias semanas).
+    this.asignarMenusExistentes = [];
+    this.nutricionSvc.listMenusByDieta(this.pacienteId, dieta.id).subscribe({
+      next: (menus) => {
+        this.asignarMenusExistentes = menus;
+        this.assignForm.fecha_inicio = siguienteFechaInicio(menus);
+        this.assignForm.semana_numero = siguienteSemanaNumero(menus);
+      },
+    });
     this.showAsignarModal = true;
     this.isLoadingPlantillas = true;
     this.plantillaSvc.list({ num_comidas: dieta.num_comidas }).subscribe({
@@ -351,6 +364,7 @@ export class DetallePacienteNutricionComponent implements OnInit {
     const body: AssignMenuFromPlantillaRequest = {
       semana_numero: this.assignForm.semana_numero,
       fecha_inicio: this.assignForm.fecha_inicio,
+      duracion_semanas: Number(this.assignForm.duracion_semanas) || 1,
       nombre: this.assignForm.nombre || undefined,
       detalles,
     };
@@ -366,6 +380,17 @@ export class DetallePacienteNutricionComponent implements OnInit {
         this.isAssigning = false;
       }
     });
+  }
+
+  get assignSolapados(): NutricionMenu[] {
+    if (!this.assignForm.fecha_inicio) return [];
+    return menusSolapados(this.asignarMenusExistentes, this.assignForm.fecha_inicio, Number(this.assignForm.duracion_semanas) || 1);
+  }
+
+  get assignRangoLabel(): string {
+    if (!this.assignForm.fecha_inicio) return '';
+    const fin = sumarDias(this.assignForm.fecha_inicio, (Number(this.assignForm.duracion_semanas) || 1) * 7 - 1);
+    return `${formatFechaCorta(this.assignForm.fecha_inicio)} al ${formatFechaCorta(fin, true)}`;
   }
 
   // ─── Helpers ─────────────────────────────────────────────────────────────────
